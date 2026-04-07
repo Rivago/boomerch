@@ -1,0 +1,851 @@
+/* ============================================
+   RESET & VARIABLES GLOBALES
+   ============================================ */
+:root {
+    --bg-dark: #1a1f2e;
+    --bg-panel: #252d3a;
+    --bg-card: #2a3545;
+    --border-color: #3a4a62;
+    --text-primary: #f0f4f8;
+    --text-secondary: #b0b8c8;
+    --accent-red: #ef4444;
+    --accent-blue: #3b82f6;
+    --accent-green: #22c55e;
+    --accent-yellow: #eab308;
+    --accent-purple: #a855f7;
+    --accent-orange: #f97316;
+    --vega-color: #60a5fa;
+    --luna-color: #c084fc;
+    --orion-color: #fbbf24;
+    --font-main: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Consolas', 'Monaco', monospace;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-main);
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+}
+
+/* ============================================
+   PANTALLAS (SCREENS)
+   ============================================ */
+.screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
+}
+
+.screen.active {
+    display: flex;
+}
+
+/* ============================================
+   PANTALLA DE INICIO
+   ============================================ */
+.start-content {
+    text-align: center;
+    max-width: 600px;
+    padding: 2rem;
+}
+
+.game-title {
+    font-size: 2.8rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent-red), var(--accent-orange), var(--accent-yellow));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 0 40px rgba(239, 68, 68, 0.3);
+}
+
+.subtitle {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+    font-style: italic;
+}
+
+.start-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: left;
+}
+
+.start-box h2 {
+    color: var(--accent-blue);
+    margin-bottom: 1rem;
+    font-size: 1.3rem;
+}
+
+.start-box ul {
+    list-style: none;
+    padding: 0;
+}
+
+.start-box ul li {
+    padding: 0.4rem 0;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.start-box ul li strong {
+    color: var(--text-primary);
+}
+
+.note {
+    color: var(--accent-yellow);
+    margin-top: 1.5rem;
+    font-weight: 600;
+}
+
+/* ============================================
+   BOTONES
+   ============================================ */
+.btn-primary {
+    display: inline-block;
+    margin-top: 1.5rem;
+    padding: 0.9rem 2.5rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent-red), var(--accent-orange));
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+/* ============================================
+   BARRA SUPERIOR (TOP BAR)
+   ============================================ */
+#top-bar {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    padding: 0.6rem 1rem;
+    background: var(--bg-panel);
+    border-bottom: 2px solid var(--border-color);
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat-label {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.stat-value {
+    font-family: var(--font-mono);
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--accent-green);
+}
+
+.stat-value.danger {
+    color: var(--accent-red);
+    animation: pulse-danger 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes pulse-danger {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0.5;
+    }
+}
+
+/* ============================================
+   LAYOUT PRINCIPAL
+   ============================================ */
+#main-layout {
+    display: flex;
+    height: calc(100vh - 60px);
+    width: 100%;
+}
+
+#bomb-panel {
+    flex: 1;
+    position: relative;
+    background: var(--bg-dark);
+    border-right: 2px solid var(--border-color);
+}
+
+#bomb-container {
+    width: 100%;
+    height: 100%;
+}
+
+#chat-panel {
+    width: 400px;
+    min-width: 350px;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-panel);
+}
+
+/* ============================================
+   PANEL DE BOMBA - HINT
+   ============================================ */
+.hint-box {
+    position: absolute;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.85);
+    border: 1px solid var(--accent-yellow);
+    border-radius: 8px;
+    padding: 0.8rem 1.5rem;
+    color: var(--accent-yellow);
+    font-weight: 600;
+    text-align: center;
+    max-width: 90%;
+    z-index: 5;
+}
+
+.hint-box.hidden {
+    display: none;
+}
+
+/* ============================================
+   CHAT
+   ============================================ */
+#chat-header {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+#chat-header h3 {
+    font-size: 1rem;
+    color: var(--accent-blue);
+}
+
+#experts-status {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.expert-badge {
+    font-size: 0.75rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.expert-badge.vega {
+    background: rgba(96, 165, 250, 0.2);
+    color: var(--vega-color);
+    border: 1px solid var(--vega-color);
+}
+
+.expert-badge.luna {
+    background: rgba(192, 132, 252, 0.2);
+    color: var(--luna-color);
+    border: 1px solid var(--luna-color);
+}
+
+.expert-badge.orion {
+    background: rgba(251, 191, 36, 0.2);
+    color: var(--orion-color);
+    border: 1px solid var(--orion-color);
+}
+
+/* Mensajes del chat */
+#chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+#chat-messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+#chat-messages::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 3px;
+}
+
+.chat-msg {
+    padding: 0.6rem 0.9rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    animation: msg-in 0.3s ease-out;
+    max-width: 95%;
+}
+
+@keyframes msg-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.chat-msg.vega {
+    background: rgba(96, 165, 250, 0.1);
+    border-left: 3px solid var(--vega-color);
+    align-self: flex-start;
+}
+
+.chat-msg.luna {
+    background: rgba(192, 132, 252, 0.1);
+    border-left: 3px solid var(--luna-color);
+    align-self: flex-start;
+}
+
+.chat-msg.orion {
+    background: rgba(251, 191, 36, 0.1);
+    border-left: 3px solid var(--orion-color);
+    align-self: flex-start;
+}
+
+.chat-msg.system {
+    background: rgba(239, 68, 68, 0.1);
+    border-left: 3px solid var(--accent-red);
+    color: var(--accent-red);
+    align-self: center;
+    text-align: center;
+    font-weight: 600;
+}
+
+.chat-msg.player {
+    background: rgba(34, 197, 94, 0.1);
+    border-left: 3px solid var(--accent-green);
+    align-self: flex-end;
+}
+
+.msg-author {
+    font-weight: 700;
+    font-size: 0.75rem;
+    margin-bottom: 0.2rem;
+}
+
+.msg-author.vega {
+    color: var(--vega-color);
+}
+
+.msg-author.luna {
+    color: var(--luna-color);
+}
+
+.msg-author.orion {
+    color: var(--orion-color);
+}
+
+.msg-author.system {
+    color: var(--accent-red);
+}
+
+.msg-author.player {
+    color: var(--accent-green);
+}
+
+.msg-text {
+    color: var(--text-secondary);
+}
+
+/* Typing indicator */
+.typing-indicator {
+    padding: 0.5rem 0.9rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+.typing-dots::after {
+    content: '...';
+    animation: dots 1.5s steps(4, end) infinite;
+}
+
+@keyframes dots {
+    0% {
+        content: '';
+    }
+
+    25% {
+        content: '.';
+    }
+
+    50% {
+        content: '..';
+    }
+
+    75% {
+        content: '...';
+    }
+}
+
+/* Área de preguntas */
+#chat-input-area {
+    padding: 0.8rem;
+    border-top: 1px solid var(--border-color);
+    background: var(--bg-card);
+}
+
+#question-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.question-btn {
+    padding: 0.5rem 0.8rem;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+}
+
+.question-btn:hover {
+    background: var(--bg-card);
+    border-color: var(--accent-blue);
+    color: var(--accent-blue);
+}
+
+.question-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* ============================================
+   PANTALLA EXPLOSIÓN
+   ============================================ */
+.explode-content {
+    text-align: center;
+    animation: explode-shake 0.5s ease-out;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 3rem;
+    border-radius: 16px;
+    border: 2px solid var(--accent-red);
+    max-width: 600px;
+}
+
+@keyframes explode-shake {
+    0% {
+        transform: translate(0, 0);
+    }
+
+    20% {
+        transform: translate(-10px, 5px);
+    }
+
+    40% {
+        transform: translate(10px, -5px);
+    }
+
+    60% {
+        transform: translate(-5px, 10px);
+    }
+
+    80% {
+        transform: translate(5px, -10px);
+    }
+
+    100% {
+        transform: translate(0, 0);
+    }
+}
+
+.explode-title {
+    font-size: 3rem;
+    color: var(--accent-red);
+    margin-bottom: 1rem;
+    text-shadow: 0 0 30px rgba(239, 68, 68, 0.5);
+}
+
+.explode-content p {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+}
+
+/* ============================================
+   PANTALLA VICTORIA
+   ============================================ */
+.win-content {
+    text-align: center;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 3rem;
+    border-radius: 16px;
+    border: 2px solid var(--accent-green);
+    max-width: 600px;
+}
+
+.win-title {
+    font-size: 3rem;
+    color: var(--accent-green);
+    margin-bottom: 1rem;
+    text-shadow: 0 0 30px rgba(34, 197, 94, 0.5);
+}
+
+.win-content p {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+}
+
+/* ============================================
+   MODO EDUCATIVO
+   ============================================ */
+.edu-content {
+    text-align: center;
+    max-width: 700px;
+    padding: 2rem;
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: 16px;
+    border: 2px solid var(--accent-blue);
+}
+
+.edu-content h2 {
+    color: var(--accent-blue);
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+}
+
+#edu-instructions {
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+}
+
+#edu-question-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+#edu-situation {
+    font-size: 1.1rem;
+    color: var(--text-primary);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    font-style: italic;
+}
+
+.edu-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+}
+
+.edu-option {
+    padding: 1rem;
+    background: var(--bg-panel);
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.edu-option:hover {
+    border-color: var(--accent-blue);
+    background: rgba(59, 130, 246, 0.1);
+}
+
+.edu-option.correct {
+    border-color: var(--accent-green);
+    background: rgba(34, 197, 94, 0.2);
+    color: var(--accent-green);
+}
+
+.edu-option.incorrect {
+    border-color: var(--accent-red);
+    background: rgba(239, 68, 68, 0.2);
+    color: var(--accent-red);
+}
+
+.edu-option:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+#edu-progress {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+}
+
+#edu-feedback {
+    min-height: 60px;
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+#edu-feedback.correct {
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid var(--accent-green);
+    color: var(--accent-green);
+}
+
+#edu-feedback.incorrect {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid var(--accent-red);
+    color: var(--accent-red);
+}
+
+/* ============================================
+   PANTALLA FINAL
+   ============================================ */
+.end-content {
+    text-align: center;
+    max-width: 700px;
+    padding: 2rem;
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: 16px;
+    border: 2px solid var(--accent-yellow);
+}
+
+.end-content h1 {
+    color: var(--accent-yellow);
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+#edu-score {
+    font-size: 1.3rem;
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+}
+
+#edu-explanations {
+    text-align: left;
+    margin-bottom: 1.5rem;
+}
+
+.explanation-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.explanation-item.exp-correct {
+    border-left: 4px solid var(--accent-green);
+}
+
+.explanation-item.exp-incorrect {
+    border-left: 4px solid var(--accent-red);
+}
+
+.explanation-item h4 {
+    margin-bottom: 0.3rem;
+    font-size: 0.95rem;
+}
+
+.explanation-item p {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+/* ============================================
+   EFECTO EXPLOSIÓN (FX CANVAS)
+   ============================================ */
+#fx-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    pointer-events: none;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 900px) {
+    #main-layout {
+        flex-direction: column;
+    }
+
+    #bomb-panel {
+        height: 50vh;
+        border-right: none;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    #chat-panel {
+        width: 100%;
+        min-width: unset;
+        height: 50vh;
+    }
+
+    .game-title {
+        font-size: 1.8rem;
+    }
+}
+
+/* ============================================
+   ANIMACIONES DE INTERACCIÓN BOMBA
+   ============================================ */
+@keyframes cable-cut {
+    0% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0;
+        transform: translateY(20px) rotate(15deg);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(40px) rotate(30deg);
+    }
+}
+
+@keyframes btn-press {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(0.9);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes screen-flash-red {
+    0% {
+        box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0);
+    }
+
+    50% {
+        box-shadow: inset 0 0 100px 50px rgba(239, 68, 68, 0.6);
+    }
+
+    100% {
+        box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0);
+    }
+}
+
+.screen-flash {
+    animation: screen-flash-red 0.8s ease-out;
+}
+
+/* Shake del layout */
+@keyframes layout-shake {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    10% {
+        transform: translateX(-8px) rotate(-0.5deg);
+    }
+
+    20% {
+        transform: translateX(8px) rotate(0.5deg);
+    }
+
+    30% {
+        transform: translateX(-6px) rotate(-0.3deg);
+    }
+
+    40% {
+        transform: translateX(6px) rotate(0.3deg);
+    }
+
+    50% {
+        transform: translateX(-4px);
+    }
+
+    60% {
+        transform: translateX(4px);
+    }
+
+    70% {
+        transform: translateX(-2px);
+    }
+
+    80% {
+        transform: translateX(2px);
+    }
+}
+
+.shake {
+    animation: layout-shake 0.6s ease-out;
+}
+
+/* Efecto de urgencia en el timer */
+.timer-warning {
+    color: var(--accent-red) !important;
+    text-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+}
+
+/* Indicador de presión en chat */
+.pressure-mode {
+    border-color: var(--accent-red) !important;
+}
+
+.pressure-mode #chat-header {
+    background: rgba(239, 68, 68, 0.1);
+}
